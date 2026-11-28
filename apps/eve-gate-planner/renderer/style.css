@@ -177,3 +177,7 @@ button.small { padding: 3px 8px; font-size: 12px; }
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-thumb { background: #1d2736; border-radius: 10px; border: 2px solid var(--panel); }
+
+.export-link { display: block; margin: 0 16px 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; text-align: center; }
+.export-link:hover { border-color: var(--accent); }
