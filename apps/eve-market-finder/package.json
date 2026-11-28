@@ -1,7 +1,7 @@
 {
   "name": "eve-market-finder",
   "productName": "New Eden Market Finder",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Windows app for New Eden Market Finder: find where to buy and sell EVE Online items.",
   "main": "main.js",
   "author": "Dale Smith",
