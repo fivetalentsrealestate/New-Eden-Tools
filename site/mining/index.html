@@ -68,6 +68,7 @@ details.surv textarea{width:100%;min-height:110px;margin-top:8px;background:#070
 .chip[data-sec=hs].on{background:var(--hs)}.chip[data-sec=ls].on{background:var(--ls)}.chip[data-sec=ns].on{background:var(--ns)}
 .chip[data-sec=wh].on{background:var(--wh)}.chip[data-sec=pv].on{background:var(--pv)}
 .chip[data-cat].on{background:var(--accent)}
+.chip[data-tier].on{background:var(--gold)}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .bar2 input{flex:1 1 220px}
 .count{color:var(--muted);font-size:13px;margin:0 0 10px}
@@ -132,6 +133,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
 <div class="filters">
   <div class="fgroup" id="secChips"><span>Space:</span></div>
   <div class="fgroup" id="catChips"><span>Type:</span></div>
+  <div class="fgroup" id="tierChips" hidden><span>Moon tier:</span></div>
 </div>
 <div class="bar2">
   <input id="search" type="search" placeholder="Filter by name…" autocomplete="off">
@@ -186,19 +188,25 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   }
   let secOn = new Set((store.get('sec') || '').split(',').filter(Boolean));
   let catOn = new Set((store.get('cat') || '').split(',').filter(Boolean));
+  let tierOn = new Set((store.get('tier') || '').split(',').filter(Boolean));
   for (const [k, v] of Object.entries(SEC)) $('secChips').insertAdjacentHTML('beforeend', `<button class="chip" data-sec="${k}">${v}</button>`);
   for (const c of CATS) $('catChips').insertAdjacentHTML('beforeend', `<button class="chip" data-cat="${c}">${c}</button>`);
+  for (const [t, n] of [['R4', 'Ubiquitous'], ['R8', 'Common'], ['R16', 'Uncommon'], ['R32', 'Rare'], ['R64', 'Exceptional']]) $('tierChips').insertAdjacentHTML('beforeend', `<button class="chip" data-tier="${t}" title="${n}">${t}</button>`);
+  const tierOfOre = (o) => o.cat === 'Moon' ? o.group.split(' ')[0] : null;
   const minerals = [...new Set(D.ores.flatMap((o) => o.m.map(([id]) => id)))].sort((a, b) => a - b);
   for (const id of minerals) $('mineral').insertAdjacentHTML('beforeend', `<option value="${id}">${esc(matName(id))}</option>`);
   function syncChips() {
     document.querySelectorAll('[data-sec]').forEach((b) => b.classList.toggle('on', secOn.has(b.dataset.sec)));
     document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', catOn.has(b.dataset.cat)));
+    document.querySelectorAll('[data-tier]').forEach((b) => b.classList.toggle('on', tierOn.has(b.dataset.tier)));
+    $('tierChips').hidden = !catOn.has('Moon');
   }
   document.querySelector('.filters').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
-    const set = b.dataset.sec ? secOn : catOn, key = b.dataset.sec || b.dataset.cat;
+    const set = b.dataset.sec ? secOn : b.dataset.tier ? tierOn : catOn, key = b.dataset.sec || b.dataset.tier || b.dataset.cat;
     set.has(key) ? set.delete(key) : set.add(key);
-    store.set('sec', [...secOn].join(',')); store.set('cat', [...catOn].join(','));
+    if (!catOn.has('Moon')) tierOn.clear();
+    store.set('sec', [...secOn].join(',')); store.set('cat', [...catOn].join(',')); store.set('tier', [...tierOn].join(','));
     syncChips(); render();
   });
   $('search').addEventListener('input', render);
@@ -218,7 +226,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   }
   function filtered() {
     const q = $('search').value.trim().toLowerCase(), mid = $('mineral').value;
-    let list = all.filter((o) => (!sysFilter || sysFilter.ores.has(o.name)) && (!secOn.size || o.sec.some((s) => secOn.has(s))) && (!catOn.size || catOn.has(o.cat)) && (!q || o.name.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) && (!mid || mineralPerM3(o, mid) > 0));
+    let list = all.filter((o) => (!sysFilter || sysFilter.ores.has(o.name)) && (!secOn.size || o.sec.some((s) => secOn.has(s))) && (!catOn.size || catOn.has(o.cat)) && (!tierOn.size || o.cat !== 'Moon' || tierOn.has(tierOfOre(o))) && (!q || o.name.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) && (!mid || mineralPerM3(o, mid) > 0));
     const s = $('sort').value;
     if (s === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     else if (s === 'mineral' && mid) list.sort((a, b) => mineralPerM3(b, mid) - mineralPerM3(a, mid));
