@@ -71,6 +71,8 @@ details.surv textarea{width:100%;min-height:110px;margin-top:8px;background:#070
 .bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .bar2 input{flex:1 1 220px}
 .count{color:var(--muted);font-size:13px;margin:0 0 10px}
+.sysban{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(79,195,247,.08);border:1px solid #2c4a66;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:14px}
+.sysban b{color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:30px}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:7px}
 .card h4{margin:0;font-size:16.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -140,6 +142,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
     <option value="mineral">Sort: most of chosen mineral per m³</option>
   </select>
 </div>
+<div class="sysban" id="sysBan"><span id="sysBanText"></span><button class="btn2" id="sysBanClear">Show all ores</button></div>
 <p class="count" id="count"></p>
 <div class="grid" id="grid"></div>
 
@@ -174,6 +177,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   const matName = (id) => (D.MAT[id] || ['?'])[0];
 
   // ---------- filters ----------
+  let sysFilter = null; // set by a system lookup: only show that system's ores
+  function setSysFilter(f) {
+    sysFilter = f;
+    $('sysBan').style.display = f ? 'flex' : 'none';
+    if (f) $('sysBanText').innerHTML = `Showing the <b>${f.ores.size}</b> ores, ice and gas that can be found in <b>${esc(f.name)}</b>${f.note ? ' · ' + esc(f.note) : ''}`;
+    render();
+  }
   let secOn = new Set((store.get('sec') || '').split(',').filter(Boolean));
   let catOn = new Set((store.get('cat') || '').split(',').filter(Boolean));
   for (const [k, v] of Object.entries(SEC)) $('secChips').insertAdjacentHTML('beforeend', `<button class="chip" data-sec="${k}">${v}</button>`);
@@ -194,6 +204,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   $('search').addEventListener('input', render);
   $('mineral').addEventListener('change', () => { if ($('mineral').value && $('sort').value === 'value') $('sort').value = 'mineral'; render(); });
   $('sort').addEventListener('change', render);
+  $('sysBanClear').onclick = () => setSysFilter(null);
 
   function card(o) {
     const v = valuePerM3(o);
@@ -207,7 +218,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   }
   function filtered() {
     const q = $('search').value.trim().toLowerCase(), mid = $('mineral').value;
-    let list = all.filter((o) => (!secOn.size || o.sec.some((s) => secOn.has(s))) && (!catOn.size || catOn.has(o.cat)) && (!q || o.name.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) && (!mid || mineralPerM3(o, mid) > 0));
+    let list = all.filter((o) => (!sysFilter || sysFilter.ores.has(o.name)) && (!secOn.size || o.sec.some((s) => secOn.has(s))) && (!catOn.size || catOn.has(o.cat)) && (!q || o.name.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) && (!mid || mineralPerM3(o, mid) > 0));
     const s = $('sort').value;
     if (s === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     else if (s === 'mineral' && mid) list.sort((a, b) => mineralPerM3(b, mid) - mineralPerM3(a, mid));
@@ -458,6 +469,20 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
       if (gasHere.length) html += `<h4>Gas in this region</h4><ul><li>${gasHere.map(oreBtn).join(', ')}</li></ul>`;
       html += '<p class="note">Belt contents are a rule-based estimate (CCP doesn\'t publish them); anomalies appear at random. Click an ore for details.</p>';
       out.innerHTML = `<div class="a-main">${html}</div>`;
+      // ore cards below: everything this system can have
+      const names = new Set(beltRes.ores);
+      for (const [, o] of sites) o.forEach((n) => names.add(n));
+      const pre = s.name.toLowerCase() + ' ';
+      for (const [k, v] of Object.entries(surveys())) if (k.toLowerCase().startsWith(pre)) v.ores.forEach(([n]) => names.add(n));
+      const FICE = { Amarr: ['Clear Icicle', 'Enriched Clear Icicle'], Caldari: ['White Glaze', 'Pristine White Glaze'], Gallente: ['Blue Ice', 'Thick Blue Ice'], Minmatar: ['Glacial Mass', 'Smooth Glacial Mass'] };
+      const ice = [];
+      if (band === 'hs' && faction) ice.push(FICE[faction][0]);
+      if (band === 'ls') { if (faction) ice.push(FICE[faction][0]); ice.push('Glare Crust'); if (r1 <= 0.1) ice.push('Dark Glitter'); }
+      if (band === 'ns' || band === 'wh') { ice.push(...Object.values(FICE).map((x) => x[1]), 'Glare Crust', 'Dark Glitter', 'Gelidus', 'Krystallos'); }
+      ice.forEach((n) => names.add(n));
+      gasHere.forEach((n) => names.add(n));
+      if (band === 'wh') D.gas.filter((g) => g.group === 'Fullerite').forEach((g) => names.add(g.name));
+      setSysFilter({ name: s.name, ores: names, note: ice.length ? 'ice only if it is an ice system' : '' });
       const i = recent.indexOf(s.name); if (i >= 0) recent.splice(i, 1); recent.unshift(s.name); recent.length = Math.min(recent.length, 15);
       store.set('recentSys', JSON.stringify(recent)); fillList();
     } catch (e) {
