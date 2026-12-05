@@ -49,6 +49,16 @@ button{font:inherit;cursor:pointer}
 #sysOut h3{margin:0 0 4px;font-size:17px}
 #sysOut h4{margin:12px 0 4px;font-size:14px;color:var(--accent)}
 #sysOut ul{margin:4px 0;padding-left:20px}
+.mtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.mtab td,.mtab th{border-top:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.mtab th{color:var(--muted);font-weight:600}
+.tier{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;color:#03141f;background:#8391a8}
+.tier.R8{background:#9ccc65}.tier.R16{background:#4fc3f7}.tier.R32{background:#ffb74d}.tier.R64{background:#ff6e9c}
+details.surv{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.surv summary{cursor:pointer;color:var(--accent);font-weight:600}
+details.surv textarea{width:100%;min-height:110px;margin-top:8px;background:#070b11;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace}
+.srow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.btn2{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 12px}
 .orelink{background:none;border:0;color:var(--text);padding:0;font:inherit;font-weight:600;text-decoration:underline dotted;cursor:pointer}
 .filters{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:4px 0 12px}
 .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -105,7 +115,17 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   </div>
   <datalist id="sysList"></datalist>
   <div id="sysOut"></div>
-</section>
+  <details class="surv">
+    <summary>Add your moon surveys</summary>
+    <p class="note">In EVE, open the Moon Probe and Analysis window, click <b>Copy to Clipboard</b> and paste below. Rows copied from your moon survey spreadsheet work too. Saved surveys show up in every system lookup.</p>
+    <textarea id="survText" placeholder="Paste Moon Probe results or spreadsheet rows here"></textarea>
+    <div class="srow">
+      <button class="btn" id="survSave">Save surveys</button>
+      <button class="btn2" id="survExport">Download my surveys</button>
+      <button class="btn2" id="survClear">Clear the ones I added</button>
+      <span class="note" id="survInfo"></span>
+    </div>
+  </details>
 
 <div class="filters">
   <div class="fgroup" id="secChips"><span>Space:</span></div>
@@ -131,6 +151,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
 
 <script src="data.js"></script>
 <script src="ore-info.js"></script>
+<script src="surveys.js"></script>
 <script>
 (function () {
   'use strict';
@@ -312,6 +333,64 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   const oreBtn = (n) => all.find((o) => o.name === n) ? `<button class="orelink" data-ore="${esc(n)}">${esc(n)}</button>` : esc(n);
   const secBand = (s) => { const r = Math.round(s * 10) / 10; return r >= 0.5 ? 'hs' : s > 0 ? 'ls' : 'ns'; };
 
+
+  // ---------- moon surveys (bundled + the ones added in this browser/app) ----------
+  const MOON_ORES = new Map(D.ores.filter((o) => o.cat === 'Moon').map((o) => [o.name.toLowerCase(), o]));
+  const bundled = (window.MOON_SURVEYS && window.MOON_SURVEYS.moons) || {};
+  let mine = (() => { try { return JSON.parse(store.get('surveys') || '{}'); } catch (e) { return {}; } })();
+  const surveys = () => Object.assign({}, bundled, mine);
+  const tierOf = (n) => { const o = MOON_ORES.get(String(n).toLowerCase()); return o ? o.group.split(' ')[0] : '?'; };
+  const tierRank = { R4: 1, R8: 2, R16: 3, R32: 4, R64: 5, '?': 0 };
+  const bestTier = (ores) => ores.reduce((b, [n]) => tierRank[tierOf(n)] > tierRank[b] ? tierOf(n) : b, '?');
+  const frac = (s) => { const t = String(s).trim().replace(',', '.'); if (!/^\d*\.?\d+%?$/.test(t)) return null; let v = parseFloat(t); if (t.endsWith('%') || v > 1) v /= 100; return v > 0 && v <= 1 ? Math.round(v * 1000) / 1000 : null; };
+  function parseSurveys(text) {
+    const found = {}; let cur = null;
+    for (const raw of text.split(/\r?\n/)) {
+      if (!raw.trim() || /moon product/i.test(raw)) continue;
+      const cells = (raw.includes('\t') ? raw.split('\t') : raw.split(/,|\s{2,}/)).map((c) => c.trim());
+      const ni = cells.findIndex((c) => /^.+ - Moon \d+$/i.test(c));
+      if (ni >= 0) { cur = cells[ni].replace(/\s+/g, ' '); found[cur] = found[cur] || []; }
+      if (!cur) continue;
+      for (let i = (ni >= 0 ? ni + 1 : 0); i < cells.length - 1; i++) {
+        const o = MOON_ORES.get(cells[i].toLowerCase());
+        if (!o) continue;
+        const f = frac(cells[i + 1]);
+        if (f != null && !found[cur].some(([n]) => n === o.name)) found[cur].push([o.name, f]);
+      }
+    }
+    for (const k of Object.keys(found)) if (!found[k].length) delete found[k];
+    return found;
+  }
+  function survInfo() { const n = Object.keys(mine).length, b = Object.keys(bundled).length; $('survInfo').textContent = `${b} built in · ${n} added here`; }
+  $('survSave').onclick = () => {
+    const got = parseSurveys($('survText').value);
+    const n = Object.keys(got).length;
+    if (!n) { $('survInfo').textContent = 'No moon results found in that text. Paste the Moon Probe "Copy to Clipboard" text.'; return; }
+    for (const [k, v] of Object.entries(got)) mine[k] = { ores: v, date: new Date().toISOString().slice(0, 10) };
+    store.set('surveys', JSON.stringify(mine)); $('survText').value = '';
+    survInfo(); $('survInfo').textContent += ` · saved ${n} moon${n === 1 ? '' : 's'}`;
+    const sysName = Object.keys(got)[0].split(' ')[0]; $('sysName').value = sysName; lookupSystem(sysName);
+  };
+  $('survExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(surveys(), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moon-surveys.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('survClear').onclick = () => { if (!Object.keys(mine).length) return; mine = {}; store.set('surveys', '{}'); survInfo(); };
+  survInfo();
+  function surveyHtml(sysName, moonCount) {
+    const all2 = surveys(), pre = sysName.toLowerCase() + ' ';
+    const rows = Object.entries(all2).filter(([k]) => k.toLowerCase().startsWith(pre))
+      .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+    if (!rows.length) return '';
+    const counts = {}; for (const [, v] of rows) { const t = bestTier(v.ores); counts[t] = (counts[t] || 0) + 1; }
+    const sum = ['R64', 'R32', 'R16', 'R8', 'R4'].filter((t) => counts[t]).map((t) => `${counts[t]}× ${t}`).join(', ');
+    return `<h4>Surveyed moons: ${rows.length} of ${moonCount}</h4><p class="note">Best tier per moon: ${sum}. Actual survey results, not a guess.</p>` +
+      `<table class="mtab"><tr><th>Moon</th><th>Best</th><th>Ores</th></tr>${rows.map(([k, v]) => {
+        const t = bestTier(v.ores);
+        return `<tr><td>${esc(k.slice(sysName.length + 1))}</td><td><span class="tier ${t}">${t}</span></td><td>${v.ores.slice().sort((a, b) => tierRank[tierOf(b[0])] - tierRank[tierOf(a[0])] || b[1] - a[1]).map(([n, f]) => `${oreBtn(n)} ${Math.round(f * 100)}%`).join(', ')}${v.note ? `<br><span class="note">${esc(v.note)}</span>` : ''}</td></tr>`;
+      }).join('')}</table>`;
+  }
+
   async function lookupSystem(name, target) {
     const out = target || $('sysOut');
     out.style.display = 'block'; out.innerHTML = '<div class="a-main">Looking up ' + esc(name) + '…</div>';
@@ -373,7 +452,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
       html += belts && beltRes.ores.length ? `<ul><li>${beltRes.ores.map(oreBtn).join(', ')}</li></ul>` : '<ul><li>None listed</li></ul>';
       if (beltRes.note) html += `<p class="note">${esc(beltRes.note)}</p>`;
       html += '<h4>Ore anomalies that can spawn</h4><ul>' + (sites.length ? sites.map(([t, o]) => `<li>${esc(t)}${o.length ? ': ' + o.map(oreBtn).join(', ') : ''}</li>`).join('') : '<li>None known</li>') + '</ul>';
-      if (moons) html += `<h4>Moons</h4><ul><li>${moonTiers}</li></ul>`;
+      const sv = moons ? surveyHtml(s.name, moons) : '';
+      if (moons) html += sv || `<h4>Moons</h4><ul><li>${moonTiers}</li></ul><p class="note">That's the general rule for this kind of space. Survey the moons (or add your results below) to see what's really there.</p>`;
       if (iceTxt) html += `<h4>Ice</h4><ul><li>${esc(iceTxt)}. Agency → Resource Harvesting → Ice Belts lists the ice systems.</li></ul>`;
       if (gasHere.length) html += `<h4>Gas in this region</h4><ul><li>${gasHere.map(oreBtn).join(', ')}</li></ul>`;
       html += '<p class="note">Belt contents are a rule-based estimate (CCP doesn\'t publish them); anomalies appear at random. Click an ore for details.</p>';
