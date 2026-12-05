@@ -1,6 +1,6 @@
 name: Build Windows installers
 
-# Builds the EVE Jump Planner, EVE Gate Planner and New Eden Market Finder installers on a
+# Builds the EVE Jump Planner, EVE Gate Planner, New Eden Market Finder and Mining Guide installers on a
 # Windows machine and attaches them to a GitHub Release, so anyone can download them from the
 # Releases page. The release also carries each app's update file (<app>.yml + .blockmap), which
 # the installed apps check on startup to update themselves.
@@ -15,6 +15,8 @@ on:
       - 'apps/eve-jump-planner/**'
       - 'apps/eve-gate-planner/**'
       - 'apps/eve-market-finder/**'
+      - 'apps/eve-mining-guide/**'
+      - 'site/mining/**'
       - '.github/workflows/desktop-release.yml'
   workflow_dispatch:
 
@@ -26,7 +28,7 @@ jobs:
     runs-on: windows-latest
     strategy:
       matrix:
-        app: [eve-jump-planner, eve-gate-planner, eve-market-finder]
+        app: [eve-jump-planner, eve-gate-planner, eve-market-finder, eve-mining-guide]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}
@@ -56,6 +58,7 @@ jobs:
             apps/${{ matrix.app }}/dist/*Setup*.exe.blockmap
             apps/${{ matrix.app }}/dist/*-planner.yml
             apps/${{ matrix.app }}/dist/market-finder.yml
+            apps/${{ matrix.app }}/dist/mining-guide.yml
           if-no-files-found: error
 
   release:
@@ -89,7 +92,7 @@ jobs:
             installers/*.blockmap
             installers/*.yml
           body: |
-            Windows desktop installers for **EVE Jump Planner**, **EVE Gate Planner** and **New Eden Market Finder**.
+            Windows desktop installers for **EVE Jump Planner**, **EVE Gate Planner**, **New Eden Market Finder** and **New Eden Mining Guide**.
 
             Already installed v1.4.0 or later? You don't need to download anything: the apps check for
             updates when they start and offer to restart when a new version is ready.
@@ -99,5 +102,5 @@ jobs:
                installer isn't code-signed. Click **More info → Run anyway**.
             3. Pick where to install. You'll get a desktop icon and a Start menu entry.
 
-            Prefer not to install anything? All three tools also run in your browser and on your phone:
+            Prefer not to install anything? All four tools also run in your browser and on your phone:
             https://fivetalentsrealestate.github.io/New-Eden-Tools/

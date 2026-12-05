@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
 <meta name="description" content="EVE Online mining guide: where every ore, moon ore, ice and gas spawns in highsec, lowsec, nullsec, wormholes and Pochven, what it refines into, and what it's worth. Ask mining questions with no login and no AI service.">
-<link rel="icon" href="../jump/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mining Guide</title>
 <style>
 :root{--bg:#05070b;--panel:#0c1119;--panel2:#121925;--line:#1f2a3a;--text:#d8e1ee;--muted:#8391a8;--accent:#4fc3f7;--gold:#ffd166;
@@ -409,6 +411,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
 
   syncChips(); render();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>

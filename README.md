@@ -7,6 +7,7 @@ Free tools for EVE Online that run in any browser, install on your phone like an
 | | App | What it does |
 |---|---|---|
 | <img src="apps/market-finder/icon-192.png" width="48"> | **[Market Finder](https://fivetalentsrealestate.github.io/New-Eden-Tools/market/)** | Search any item and see every buy/sell order in New Eden, with jump counts from your current system. |
+| <img src="site/mining/icon-192.png" width="48"> | **[Mining Guide](https://fivetalentsrealestate.github.io/New-Eden-Tools/mining/)** | Where every ore, moon ore, ice and gas spawns (high, low, null, wormhole, Pochven), what it refines into and is worth, a system lookup, and a question box that answers on the page. |
 | <img src="apps/eve-jump-planner/renderer/icon-192.png" width="48"> | **[EVE Jump Planner](https://fivetalentsrealestate.github.io/New-Eden-Tools/jump/)** | Capital **jump drive** planner with a fuel calculator (per hull, Jump Fuel Conservation, m³ and ISK), fatigue estimates, cyno rules, a New Eden map with live sovereignty, traffic and danger ratings, and your own pilots' live locations. |
 | <img src="apps/eve-gate-planner/renderer/icon-192.png" width="48"> | **[Gate Planner](https://fivetalentsrealestate.github.io/New-Eden-Tools/gates/)** | **Stargate** route planner with the in-game autopilot settings: Shorter / Safer / Less Secure, security penalty, jump bridges, pod-kill / Triglavian / EDENCOM avoidance, waypoints, plus live traffic, danger ratings for every system on the route and your own pilots on the map. |
 |  | **[Character Export](https://fivetalentsrealestate.github.io/New-Eden-Tools/export/)** | Log in with your characters through CCP's official EVE login (PKCE, no secret) and download their skills, assets, locations, PI colonies, clones, wallet, industry jobs and market orders as a JSON file. Runs entirely in your browser. Needs your own app's Client ID from developers.eveonline.com, with `https://fivetalentsrealestate.github.io/New-Eden-Tools/export/` as the callback URL. |
@@ -24,7 +25,7 @@ It opens full-screen with its own icon and remembers your settings. On the maps 
 
 ## On Windows (desktop app with a desktop icon)
 
-**[⬇ Download the installers](https://github.com/fivetalentsrealestate/New-Eden-Tools/releases/latest)**: pick *EVE-Jump-Planner-Setup*, *EVE-Gate-Planner-Setup* or *New-Eden-Market-Finder-Setup* under **Assets** and double-click it. Windows may say "Windows protected your PC", because the installer isn't code-signed. Click **More info → Run anyway**.
+**[⬇ Download the installers](https://github.com/fivetalentsrealestate/New-Eden-Tools/releases/latest)**: pick *EVE-Jump-Planner-Setup*, *EVE-Gate-Planner-Setup*, *New-Eden-Market-Finder-Setup* or *New-Eden-Mining-Guide-Setup* under **Assets** and double-click it. Windows may say "Windows protected your PC", because the installer isn't code-signed. Click **More info → Run anyway**.
 
 To build them yourself instead, you'll need [Node.js LTS](https://nodejs.org):
 
@@ -37,7 +38,7 @@ npm run dist                # build an installer with a desktop icon
 
 Full instructions: [EVE Jump Planner](apps/eve-jump-planner/README.md) · [Gate Planner](apps/eve-gate-planner/README.md)
 
-**The desktop apps update themselves** (v1.4.0 and later). On startup, and every few hours, each app checks the latest GitHub release for a newer version, downloads it in the background and offers to restart. Choose *Later* and it installs when you close the app. The planners also refresh their map from the website when it's more than a week old, and the desktop Market Finder opens the live website version, so its items and gates are always current (it falls back to a built-in copy when offline).
+**The desktop apps update themselves** (v1.4.0 and later). On startup, and every few hours, each app checks the latest GitHub release for a newer version, downloads it in the background and offers to restart. Choose *Later* and it installs when you close the app. The planners also refresh their map from the website when it's more than a week old, and the desktop Market Finder and Mining Guide open the live website version, so they are always current (each falls back to a built-in copy when offline).
 
 **One push updates everything.** Every push to `main` rebuilds the website. If a desktop app changed, GitHub also builds all three installers on Windows and attaches them, plus each app's update file, to the release named after the version in `apps/eve-jump-planner/package.json`. To publish a new version that the installed apps pick up, set the same version on all three apps with `npm run set-version -- 1.4.1` and push.
 

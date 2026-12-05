@@ -1,0 +1,64 @@
+{
+  "name": "eve-mining-guide",
+  "productName": "New Eden Mining Guide",
+  "version": "1.5.0",
+  "description": "Windows app for the New Eden Mining Guide: where EVE Online ore, moon ore, ice and gas spawn, and what it is worth.",
+  "main": "main.js",
+  "author": "Dale Smith",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/copy-web.js && electron .",
+    "test": "node scripts/test-web.js",
+    "dist": "node scripts/copy-web.js && electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3",
+    "pe-library": "^1.0.1"
+  },
+  "build": {
+    "appId": "com.fivetalents.evemining",
+    "productName": "New Eden Mining Guide",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "lib/**/*",
+      "web/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "New Eden Mining Guide",
+      "artifactName": "New-Eden-Mining-Guide-Setup-${version}.${ext}"
+    },
+    "afterPack": "build/after-pack.js",
+    "publish": {
+      "provider": "github",
+      "owner": "fivetalentsrealestate",
+      "repo": "New-Eden-Tools",
+      "channel": "mining-guide"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fivetalentsrealestate/New-Eden-Tools.git",
+    "directory": "apps/eve-mining-guide"
+  }
+}
