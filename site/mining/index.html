@@ -98,7 +98,7 @@ details.osys .none{color:var(--muted)}
 .osys-none{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px}
 .empty{color:var(--muted);padding:20px 0}
 footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:12.5px}
-@media (max-width:600px){.askrow{flex-direction:column}.btn{width:100%}header nav a{margin:0 12px 0 0}}
+@media (max-width:600px){.askrow{flex-direction:column}.btn,.askrow .btn2{width:100%}header nav a{margin:0 12px 0 0}}
 </style>
 </head>
 <body>
@@ -126,6 +126,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   <div class="askrow">
     <input id="sysName" type="text" list="sysList" placeholder="Type a system name, e.g. Orvolle, BY-S36, Amo" autocomplete="off">
     <button class="btn" id="sysBtn">Look up</button>
+    <button class="btn2" id="sysClear" title="Clear the lookup and show all ores">Clear</button>
   </div>
   <datalist id="sysList"></datalist>
   <div id="sysOut"></div>
@@ -536,6 +537,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   }
   const doSys = () => { const n = $('sysName').value.trim(); if (n) lookupSystem(n); };
   $('sysBtn').onclick = doSys;
+  $('sysClear').onclick = () => { $('sysName').value = ''; $('sysOut').innerHTML = ''; if (sysFilter) setSysFilter(null); $('sysName').focus(); };
   $('sysName').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSys(); });
   $('grid').addEventListener('toggle', (e) => { const d = e.target; if (d.dataset && d.dataset.osys) d.open ? openOreSys.add(d.dataset.osys) : openOreSys.delete(d.dataset.osys); }, true);
   document.addEventListener('click', (e) => {
