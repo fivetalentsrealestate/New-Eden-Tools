@@ -87,6 +87,15 @@ details.surv textarea{width:100%;min-height:110px;margin-top:8px;background:#070
 .val b{color:var(--gold);font-size:15px}
 .mins{font-size:13px;color:#b7c3d5}
 .where{font-size:13px;color:var(--muted)}
+details.osys{font-size:13px;border-top:1px solid var(--line);padding-top:7px}
+details.osys summary{cursor:pointer;color:var(--accent);font-weight:600;list-style-position:inside}
+details.osys .none{color:var(--muted)}
+.osys-row{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.osys-row:last-child{border-bottom:0}
+.osys-row .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.osys-row .moons{color:#b7c3d5}
+.syslink{background:none;border:0;color:var(--accent);padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.osys-none{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px}
 .empty{color:var(--muted);padding:20px 0}
 footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:12.5px}
 @media (max-width:600px){.askrow{flex-direction:column}.btn{width:100%}header nav a{margin:0 12px 0 0}}
@@ -224,7 +233,24 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
       <div class="badges">${o.sec.map((s) => `<span class="b ${s}">${SEC[s]}</span>`).join('')}</div>
       <div class="val"><b>${isk(v)} ISK</b> per m³${o.crystal ? ` · crystals: ${esc(o.crystal)}` : ''}</div>
       ${mins ? `<div class="mins">Refines ${per}: ${mins}</div>` : `<div class="mins">${esc(per)} · harvested, not refined</div>`}
-      <div class="where">${esc(o.where)}</div></div>`;
+      <div class="where">${esc(o.where)}</div>${o.cat === 'Moon' ? oreSysHtml(o.name) : ''}</div>`;
+  }
+  // Moon ore cards: systems where our surveys (built in + added here) found this ore
+  const openOreSys = new Set();
+  function oreSysHtml(name) {
+    const by = {};
+    for (const [k, v] of Object.entries(surveys())) {
+      const hit = v.ores.find(([n]) => n === name); if (!hit) continue;
+      const m = k.match(/^(.+?) (\S+ - Moon \d+)$/); const sys = m ? m[1] : k.split(' ')[0], moon = m ? m[2] : k;
+      (by[sys] = by[sys] || []).push([moon, hit[1], v.note]);
+    }
+    const sysList = Object.entries(by).map(([sys, ms]) => [sys, ms.sort((a, b) => b[1] - a[1])]).sort((a, b) => b[1].length - a[1].length || b[1][0][1] - a[1][0][1]);
+    if (!sysList.length) return `<div class="osys-none">No surveys with ${esc(name)} yet. Add yours below the system lookup.</div>`;
+    const nm = sysList.reduce((t, [, ms]) => t + ms.length, 0);
+    return `<details class="osys" data-osys="${esc(name)}"${openOreSys.has(name) ? ' open' : ''}><summary>📍 Surveyed in ${sysList.length} system${sysList.length === 1 ? '' : 's'} · ${nm} moon${nm === 1 ? '' : 's'}</summary>` +
+      sysList.map(([sys, ms]) => `<div class="osys-row"><div class="top"><button class="syslink" data-sys="${esc(sys)}" title="Look up ${esc(sys)}">${esc(sys)}</button><span>best ${Math.round(ms[0][1] * 100)}%</span></div>` +
+        `<div class="moons">${ms.map(([moon, f, note]) => `${esc(moon)} ${Math.round(f * 100)}%${note ? ` <span class="note" title="${esc(note)}">(${esc(note)})</span>` : ''}`).join('<br>')}</div></div>`).join('') +
+      `</details>`;
   }
   function filtered() {
     const q = $('search').value.trim().toLowerCase(), mid = $('mineral').value;
@@ -396,14 +422,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
     if (!n) { $('survInfo').textContent = 'No moon results found in that text. Paste the Moon Probe "Copy to Clipboard" text.'; return; }
     for (const [k, v] of Object.entries(got)) mine[k] = { ores: v, date: new Date().toISOString().slice(0, 10) };
     store.set('surveys', JSON.stringify(mine)); $('survText').value = '';
-    survInfo(); $('survInfo').textContent += ` · saved ${n} moon${n === 1 ? '' : 's'}`;
+    render(); survInfo(); $('survInfo').textContent += ` · saved ${n} moon${n === 1 ? '' : 's'}`;
     const sysName = Object.keys(got)[0].split(' ')[0]; $('sysName').value = sysName; lookupSystem(sysName);
   };
   $('survExport').onclick = () => {
     const blob = new Blob([JSON.stringify(surveys(), null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moon-surveys.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $('survClear').onclick = () => { if (!Object.keys(mine).length) return; mine = {}; store.set('surveys', '{}'); survInfo(); };
+  $('survClear').onclick = () => { if (!Object.keys(mine).length) return; mine = {}; store.set('surveys', '{}'); survInfo(); render(); };
   survInfo();
   function surveyHtml(sysName, moonCount) {
     const all2 = surveys(), pre = sysName.toLowerCase() + ' ';
@@ -511,7 +537,10 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   const doSys = () => { const n = $('sysName').value.trim(); if (n) lookupSystem(n); };
   $('sysBtn').onclick = doSys;
   $('sysName').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSys(); });
+  $('grid').addEventListener('toggle', (e) => { const d = e.target; if (d.dataset && d.dataset.osys) d.open ? openOreSys.add(d.dataset.osys) : openOreSys.delete(d.dataset.osys); }, true);
   document.addEventListener('click', (e) => {
+    const sb = e.target.closest('[data-sys]');
+    if (sb) { $('sysName').value = sb.dataset.sys; lookupSystem(sb.dataset.sys); $('sysName').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const b = e.target.closest('[data-ore]'); if (!b) return;
     const o = all.find((x) => x.name === b.dataset.ore); if (!o) return;
     const box = $('answer'); box.style.display = 'block'; box.innerHTML = `<div class="a-main">${oreSummary(o)}</div>`;
