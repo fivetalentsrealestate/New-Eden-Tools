@@ -355,9 +355,16 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
   const bestTier = (ores) => ores.reduce((b, [n]) => tierRank[tierOf(n)] > tierRank[b] ? tierOf(n) : b, '?');
   const frac = (s) => { const t = String(s).trim().replace(',', '.'); if (!/^\d*\.?\d+%?$/.test(t)) return null; let v = parseFloat(t); if (t.endsWith('%') || v > 1) v /= 100; return v > 0 && v <= 1 ? Math.round(v * 1000) / 1000 : null; };
   function parseSurveys(text) {
-    const found = {}; let cur = null;
+    const found = {}; let cur = null, planet = null, pendingOre = null;
     for (const raw of text.split(/\r?\n/)) {
       if (!raw.trim() || /moon product/i.test(raw)) continue;
+      // page-text style: "Planet: Ostingele VI" / "Moon 1" / "Bitumens 32.74 %"
+      const pl = raw.match(/^\s*Planet:\s*(.+?)\s*$/i); if (pl) { planet = pl[1]; continue; }
+      const mo = raw.match(/^\s*Moon\s+(\d+)\s*$/i); if (mo && planet) { cur = `${planet} - Moon ${mo[1]}`; found[cur] = found[cur] || []; continue; }
+      const op = raw.match(/^\s*([A-Za-z]+)\s+(\d+(?:[.,]\d+)?)\s*%\s*$/);
+      if (op && cur && MOON_ORES.get(op[1].toLowerCase())) { const o = MOON_ORES.get(op[1].toLowerCase()), f = frac(op[2] + '%'); if (f != null && !found[cur].some(([n]) => n === o.name)) found[cur].push([o.name, f]); continue; }
+      if (cur && MOON_ORES.get(raw.trim().toLowerCase())) { pendingOre = MOON_ORES.get(raw.trim().toLowerCase()); continue; }
+      if (cur && pendingOre && /^\s*\d+(?:[.,]\d+)?\s*%\s*$/.test(raw)) { const f = frac(raw.replace(/\s/g, '')); if (f != null && !found[cur].some(([n]) => n === pendingOre.name)) found[cur].push([pendingOre.name, f]); pendingOre = null; continue; }
       const cells = (raw.includes('\t') ? raw.split('\t') : raw.split(/,|\s{2,}/)).map((c) => c.trim());
       const ni = cells.findIndex((c) => /^.+ - Moon \d+$/i.test(c));
       if (ni >= 0) { cur = cells[ni].replace(/\s+/g, ' '); found[cur] = found[cur] || []; }
@@ -464,7 +471,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
       if (beltRes.note) html += `<p class="note">${esc(beltRes.note)}</p>`;
       html += '<h4>Ore anomalies that can spawn</h4><ul>' + (sites.length ? sites.map(([t, o]) => `<li>${esc(t)}${o.length ? ': ' + o.map(oreBtn).join(', ') : ''}</li>`).join('') : '<li>None known</li>') + '</ul>';
       const sv = moons ? surveyHtml(s.name, moons) : '';
+      const atlas = (band === 'ls' || band === 'ns' || band === 'pv') && moons ? `<p class="note">Community moon scans: <a href="https://eve-online.fusionrift.studio/moons/system/${encodeURIComponent(s.name)}" target="_blank" rel="noopener">FusionRift Moon Atlas</a> (mostly lowsec) · <a href="https://gamingwithdaopa.ellatha.com/eveonline/moon-ores-database/" target="_blank" rel="noopener">Daopa Moon Ores Database</a> (Amarr-area low/null). Use their “Copy to Clipboard” and paste into “Add your moon surveys” below.</p>` : '';
       if (moons) html += sv || `<h4>Moons</h4><ul><li>${moonTiers}</li></ul><p class="note">That's the general rule for this kind of space. Survey the moons (or add your results below) to see what's really there.</p>`;
+      html += atlas;
       if (iceTxt) html += `<h4>Ice</h4><ul><li>${esc(iceTxt)}. Agency → Resource Harvesting → Ice Belts lists the ice systems.</li></ul>`;
       if (gasHere.length) html += `<h4>Gas in this region</h4><ul><li>${gasHere.map(oreBtn).join(', ')}</li></ul>`;
       html += '<p class="note">Belt contents are a rule-based estimate (CCP doesn\'t publish them); anomalies appear at random. Click an ore for details.</p>';
