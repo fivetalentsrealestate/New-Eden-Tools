@@ -23,6 +23,8 @@ header h1{margin:0;font-size:clamp(26px,4.5vw,38px);font-weight:700}
 header .sub{color:var(--muted);margin:2px 0 0;max-width:640px}
 header nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:14px}
 header nav a:hover{color:var(--accent)}
+header nav a.export-link{color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:600}
+header nav a.export-link:hover{border-color:var(--accent)}
 .ask{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #2c3d57;border-radius:14px;padding:16px;margin:14px 0 18px}
 .ask label{font-weight:600;display:block;margin-bottom:8px}
 .askrow{display:flex;gap:8px}
@@ -97,7 +99,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area
     <h1>⛏️ Mining Guide</h1>
     <p class="sub">Where every ore, moon ore, ice and gas spawns, what it refines into, and what it's worth. Ask a question below; answers come from this page, not an AI service.</p>
   </div>
-  <nav><a href="../">New Eden Tools</a><a href="../gates/">Gate Planner</a><a href="../market/">Market Finder</a></nav>
+  <nav><a href="../">New Eden Tools</a><a href="../gates/">Gate Planner</a><a href="../market/">Market Finder</a><a class="export-link" href="https://fivetalentsrealestate.github.io/New-Eden-Tools/export/" target="_blank" rel="noopener">📤 Character Export</a></nav>
 </header>
 
 <section class="ask">
