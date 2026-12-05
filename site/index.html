@@ -32,7 +32,7 @@
     h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 10px 0 14px; font-weight: 700; letter-spacing: -.01em; }
     .lede { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 640px; margin: 0; }
 
-    .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 34px 0 20px; }
+    .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 34px 0 20px; }
     .card {
       background: linear-gradient(180deg, var(--panel-2), var(--panel));
       border: 1px solid var(--line); border-radius: 16px; padding: 22px;
@@ -79,6 +79,7 @@
     footer { border-top: 1px solid var(--line); padding: 22px 0 calc(30px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 13px; }
     footer .row { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 
+    @media (max-width: 1100px) { .apps { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 900px) {
       .apps { grid-template-columns: 1fr; }
       section.info { grid-template-columns: 1fr; }
@@ -137,6 +138,19 @@
           </ul>
           <a class="open" href="gates/">Open Gate Planner →</a>
         </article>
+        <article class="card">
+          <div class="card-top">
+            <img src="jump/icon-192.png" alt="">
+            <div><h2>Mining Guide</h2><div class="tag">Where is this ore?</div></div>
+          </div>
+          <p>Every ore, moon ore, ice and gas: where it spawns in high, low and null, what it refines into and what it's worth.</p>
+          <ul>
+            <li>Filter by highsec, lowsec, nullsec, wormhole or Pochven</li>
+            <li>Best ore for any mineral</li>
+            <li>Ask mining questions, answered on the page</li>
+          </ul>
+          <a class="open" href="mining/">Open Mining Guide →</a>
+        </article>
       </div>
 
       <section class="export-cta">
@@ -159,7 +173,7 @@
         </div>
         <div class="box">
           <h3>🖥️ Windows desktop apps</h3>
-          <p>All three tools also come as Windows apps with their own desktop icons. Once installed, they update themselves: when a new version is out, they offer to restart into it.</p>
+          <p>The Market Finder, Jump Planner and Gate Planner also come as Windows apps with their own desktop icons. Once installed, they update themselves: when a new version is out, they offer to restart into it.</p>
           <p><a class="open" style="margin-top:4px" href="https://github.com/fivetalentsrealestate/New-Eden-Tools/releases/latest">Download for Windows →</a></p>
           <p>Choose the <em>Setup</em> file for the app you want. If Windows says it protected your PC, click <strong>More info → Run anyway</strong>. The installers aren't code-signed.</p>
         </div>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<meta name="description" content="EVE Online mining guide: where every ore, moon ore, ice and gas spawns in highsec, lowsec, nullsec, wormholes and Pochven, what it refines into, and what it's worth. Ask mining questions with no login and no AI service.">
+<link rel="icon" href="../jump/icon-192.png">
+<title>Mining Guide</title>
+<style>
+:root{--bg:#05070b;--panel:#0c1119;--panel2:#121925;--line:#1f2a3a;--text:#d8e1ee;--muted:#8391a8;--accent:#4fc3f7;--gold:#ffd166;
+  --hs:#3ddc84;--ls:#ffb74d;--ns:#ef5350;--wh:#b388ff;--pv:#ff6e9c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;
+  background-image:radial-gradient(1000px 500px at 80% -10%,rgba(255,209,102,.08),transparent 60%),radial-gradient(900px 500px at 0% 10%,rgba(79,195,247,.08),transparent 60%)}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:calc(22px + env(safe-area-inset-top)) 0 10px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:clamp(26px,4.5vw,38px);font-weight:700}
+header .sub{color:var(--muted);margin:2px 0 0;max-width:640px}
+header nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:14px}
+header nav a:hover{color:var(--accent)}
+.ask{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #2c3d57;border-radius:14px;padding:16px;margin:14px 0 18px}
+.ask label{font-weight:600;display:block;margin-bottom:8px}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0}
+input,select{background:#070b11;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#03141f;border:0;border-radius:9px;padding:10px 16px;font-weight:700}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.examples button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:13px}
+.examples button:hover{color:var(--text);border-color:var(--accent)}
+#answer{margin-top:12px;display:none}
+#answer .a-main{background:#081019;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#answer h3{margin:0 0 6px;font-size:16px}
+#answer p{margin:6px 0}
+#answer ol,#answer ul{margin:6px 0;padding-left:20px}
+#answer .related{color:var(--muted);font-size:13px;margin-top:8px}
+#answer .related button{background:none;border:0;color:var(--accent);padding:0;font-size:13px;text-decoration:underline}
+.note{color:var(--muted);font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:4px 0 12px}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgroup>span{color:var(--muted);font-size:13px;margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px}
+.chip.on{color:#03141f;border-color:transparent;font-weight:700}
+.chip[data-sec=hs].on{background:var(--hs)}.chip[data-sec=ls].on{background:var(--ls)}.chip[data-sec=ns].on{background:var(--ns)}
+.chip[data-sec=wh].on{background:var(--wh)}.chip[data-sec=pv].on{background:var(--pv)}
+.chip[data-cat].on{background:var(--accent)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar2 input{flex:1 1 220px}
+.count{color:var(--muted);font-size:13px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:30px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:7px}
+.card h4{margin:0;font-size:16.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h4 small{color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap}
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.b{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;color:#03141f}
+.b.hs{background:var(--hs)}.b.ls{background:var(--ls)}.b.ns{background:var(--ns)}.b.wh{background:var(--wh)}.b.pv{background:var(--pv)}
+.val{font-size:13.5px}
+.val b{color:var(--gold);font-size:15px}
+.mins{font-size:13px;color:#b7c3d5}
+.where{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);padding:20px 0}
+footer{border-top:1px solid var(--line);padding:18px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:12.5px}
+@media (max-width:600px){.askrow{flex-direction:column}.btn{width:100%}header nav a{margin:0 12px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>⛏️ Mining Guide</h1>
+    <p class="sub">Where every ore, moon ore, ice and gas spawns, what it refines into, and what it's worth. Ask a question below; answers come from this page, not an AI service.</p>
+  </div>
+  <nav><a href="../">New Eden Tools</a><a href="../gates/">Gate Planner</a><a href="../market/">Market Finder</a></nav>
+</header>
+
+<section class="ask">
+  <label for="q">Ask a mining question</label>
+  <div class="askrow">
+    <input id="q" type="text" placeholder="e.g. where can I find Bistot?  ·  best ore for Isogen in lowsec  ·  how do moon surveys work" autocomplete="off">
+    <button class="btn" id="askBtn">Ask</button>
+  </div>
+  <div class="examples" id="examples"></div>
+  <div id="answer"></div>
+</section>
+
+<div class="filters">
+  <div class="fgroup" id="secChips"><span>Space:</span></div>
+  <div class="fgroup" id="catChips"><span>Type:</span></div>
+</div>
+<div class="bar2">
+  <input id="search" type="search" placeholder="Filter by name…" autocomplete="off">
+  <select id="mineral"><option value="">Any mineral</option></select>
+  <select id="sort">
+    <option value="value">Sort: most ISK per m³</option>
+    <option value="name">Sort: name</option>
+    <option value="mineral">Sort: most of chosen mineral per m³</option>
+  </select>
+</div>
+<p class="count" id="count"></p>
+<div class="grid" id="grid"></div>
+
+<footer>
+  <p>Values are the refined mineral value per m³ at perfect refining, using CCP's average market prices (<span id="priceInfo">loading live prices…</span>). Gas is valued as harvested. Real refining yield is lower and depends on your skills and where you refine.</p>
+  <p>Sources: CCP static data (via EVE Ref) and ESI for minerals and prices; EVE University wiki (asteroids and ore, ice, gas, moon mining, Empire Ores, Phased Asteroid Fields); CCP news posts. Belt contents also vary within a region, so treat locations as where an ore <em>can</em> spawn.</p>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.MINING;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = { get(k) { try { return localStorage.getItem('mg.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('mg.' + k, v); } catch (e) {} } };
+  const SEC = { hs: 'Highsec', ls: 'Lowsec', ns: 'Nullsec', wh: 'Wormhole', pv: 'Pochven' };
+  const CATS = ['Asteroid', 'Moon', 'Ice', 'Gas', 'Border', 'Empire', 'Prospecting', 'Pochven'];
+  const price = {}; for (const [id, [, p]] of Object.entries(D.MAT)) price[id] = p;
+  const gasPrice = {}; for (const g of D.gas) gasPrice[g.id] = g.price;
+  const all = D.ores.concat(D.gas);
+  const num = (v, d) => (+v).toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d });
+  const isk = (v) => v >= 1e6 ? num(v / 1e6, 2) + 'M' : v >= 1e4 ? num(v / 1e3, 1) + 'k' : num(v, v < 100 ? 1 : 0);
+
+  // ---------- values ----------
+  function batchValue(o) { return o.m.reduce((s, [id, q]) => s + q * (price[id] || 0), 0); }
+  function valuePerM3(o) { return o.cat === 'Gas' ? (gasPrice[o.id] || o.price) / o.vol : batchValue(o) / (o.ps * o.vol); }
+  function mineralPerM3(o, mid) { if (!o.m) return 0; const r = o.m.find(([id]) => id === +mid); return r ? r[1] / (o.ps * o.vol) : 0; }
+  const matName = (id) => (D.MAT[id] || ['?'])[0];
+
+  // ---------- filters ----------
+  let secOn = new Set((store.get('sec') || '').split(',').filter(Boolean));
+  let catOn = new Set((store.get('cat') || '').split(',').filter(Boolean));
+  for (const [k, v] of Object.entries(SEC)) $('secChips').insertAdjacentHTML('beforeend', `<button class="chip" data-sec="${k}">${v}</button>`);
+  for (const c of CATS) $('catChips').insertAdjacentHTML('beforeend', `<button class="chip" data-cat="${c}">${c}</button>`);
+  const minerals = [...new Set(D.ores.flatMap((o) => o.m.map(([id]) => id)))].sort((a, b) => a - b);
+  for (const id of minerals) $('mineral').insertAdjacentHTML('beforeend', `<option value="${id}">${esc(matName(id))}</option>`);
+  function syncChips() {
+    document.querySelectorAll('[data-sec]').forEach((b) => b.classList.toggle('on', secOn.has(b.dataset.sec)));
+    document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', catOn.has(b.dataset.cat)));
+  }
+  document.querySelector('.filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const set = b.dataset.sec ? secOn : catOn, key = b.dataset.sec || b.dataset.cat;
+    set.has(key) ? set.delete(key) : set.add(key);
+    store.set('sec', [...secOn].join(',')); store.set('cat', [...catOn].join(','));
+    syncChips(); render();
+  });
+  $('search').addEventListener('input', render);
+  $('mineral').addEventListener('change', () => { if ($('mineral').value && $('sort').value === 'value') $('sort').value = 'mineral'; render(); });
+  $('sort').addEventListener('change', render);
+
+  function card(o) {
+    const v = valuePerM3(o);
+    const mins = o.m ? o.m.map(([id, q]) => `${num(q)} ${esc(matName(id))}`).join(', ') : '';
+    const per = o.cat === 'Gas' ? `${num(o.vol)} m³ per unit` : o.cat === 'Ice' ? 'per 1,000 m³ block' : `per ${o.ps} units (${num(o.ps * o.vol, 1)} m³)`;
+    return `<div class="card"><h4>${esc(o.name)} <small>${esc(o.cat === o.group ? o.cat : o.cat + ' · ' + o.group)}</small></h4>
+      <div class="badges">${o.sec.map((s) => `<span class="b ${s}">${SEC[s]}</span>`).join('')}</div>
+      <div class="val"><b>${isk(v)} ISK</b> per m³${o.crystal ? ` · crystals: ${esc(o.crystal)}` : ''}</div>
+      ${mins ? `<div class="mins">Refines ${per}: ${mins}</div>` : `<div class="mins">${esc(per)} · harvested, not refined</div>`}
+      <div class="where">${esc(o.where)}</div></div>`;
+  }
+  function filtered() {
+    const q = $('search').value.trim().toLowerCase(), mid = $('mineral').value;
+    let list = all.filter((o) => (!secOn.size || o.sec.some((s) => secOn.has(s))) && (!catOn.size || catOn.has(o.cat)) && (!q || o.name.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) && (!mid || mineralPerM3(o, mid) > 0));
+    const s = $('sort').value;
+    if (s === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+    else if (s === 'mineral' && mid) list.sort((a, b) => mineralPerM3(b, mid) - mineralPerM3(a, mid));
+    else list.sort((a, b) => valuePerM3(b) - valuePerM3(a));
+    return list;
+  }
+  function render() {
+    const list = filtered();
+    $('count').textContent = `${list.length} of ${all.length} resources`;
+    $('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Nothing matches those filters.</div>';
+  }
+
+  // ---------- question answering (runs locally) ----------
+  const STOP = new Set('a an the is are was were be to of in on at for and or i me my can do does how what which where who why with it its this that there get find found you your from by best good any some much many most more should would could will into about'.split(' '));
+  const tok = (s) => s.toLowerCase().replace(/[^a-z0-9\- ]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w));
+  const ALIAS = { pyro: 'Pyroxeres', plag: 'Plagioclase', spod: 'Spodumain', spodu: 'Spodumain', ark: 'Arkonor', merc: 'Mercoxit', ochre: 'Dark Ochre', hedb: 'Hedbergite', hemo: 'Hemorphite', veld: 'Veldspar', moiss: 'Moissanite X-Grade', moissanite: 'Moissanite X-Grade', kangite: 'Kangite X-Grade', polycrase: 'Polycrase X-Grade', raspite: 'Raspite X-Grade', 'blue ice': 'Blue Ice' };
+  function findOre(q) {
+    const s = ' ' + q.toLowerCase() + ' ';
+    let best = null;
+    for (const o of all) { const n = o.name.toLowerCase(); if (s.includes(n) && (!best || n.length > best.name.length)) best = o; }
+    if (best) return best;
+    for (const [a, n] of Object.entries(ALIAS)) if (new RegExp('\\b' + a + '\\b').test(s)) return all.find((o) => o.name === n);
+    return null;
+  }
+  function findMineral(q) {
+    const s = q.toLowerCase(); let best = null;
+    for (const [id, [n]] of Object.entries(D.MAT)) { const l = n.toLowerCase(); if (s.includes(l) && (!best || l.length > best[1].length)) best = [+id, l]; }
+    if (!best) { const map = { trit: 34, pye: 35, mex: 36, iso: 37, nocx: 38, zyd: 39, mega: 40, oxygen: 17887, nitrogen: 17888, helium: 16274, hydrogen: 17889, stront: 16275 }; for (const [k, id] of Object.entries(map)) if (new RegExp('\\b' + k).test(s)) return id; }
+    return best && best[0];
+  }
+  function findSecs(q) {
+    const s = q.toLowerCase(), out = [];
+    if (/high ?sec|\bhs\b|high[- ]security|\bhigh\b/.test(s)) out.push('hs');
+    if (/low ?sec|\bls\b|low[- ]security|\blow\b/.test(s)) out.push('ls');
+    if (/null ?sec|\bns\b|0\.0|null[- ]security|\bnull\b|\bsov\b/.test(s)) out.push('ns');
+    if (/wormhole|w-space|j-space|\bwh\b|\bc[1-6]\b|shattered/.test(s)) out.push('wh');
+    if (/pochven|triglavian/.test(s)) out.push('pv');
+    return out;
+  }
+  function findCat(q) {
+    const s = q.toLowerCase();
+    if (/\bice\b/.test(s)) return 'Ice';
+    if (/\bgas\b|huff|nebula|fullerite|mykoserocin|cytoserocin/.test(s)) return 'Gas';
+    if (/\bmoon|r4\b|r8\b|r16|r32|r64|goo/.test(s)) return 'Moon';
+    return null;
+  }
+  const inSec = (o, secs) => !secs.length || o.sec.some((s) => secs.includes(s));
+  const secText = (secs) => secs.length ? secs.map((s) => SEC[s]).join(' or ') : 'all of New Eden';
+  function oreSummary(o) {
+    const v = valuePerM3(o);
+    const mins = o.m ? `<p><b>Refines into</b> (per ${o.cat === 'Ice' ? 'block' : o.ps + ' units'}): ${o.m.map(([id, q]) => `${num(q)} ${esc(matName(id))}`).join(', ')}.</p>` : '';
+    return `<h3>${esc(o.name)}</h3><p><b>Where:</b> ${esc(o.where)}</p><p><b>Space:</b> ${o.sec.map((s) => `<span class="b ${s}">${SEC[s]}</span>`).join(' ')}</p>${mins}<p><b>Worth:</b> about ${isk(v)} ISK per m³${o.cat === 'Gas' ? '' : ' refined'}.${o.crystal ? ` Crystal group: ${esc(o.crystal)}.` : ''}</p>`;
+  }
+  function kbSearch(q, n) {
+    const words = tok(q); if (!words.length) return [];
+    return D.KB.map(([title, keys, text]) => {
+      const kt = tok(title + ' ' + keys), tt = tok(text);
+      let s = 0; for (const w of words) { if (kt.some((k) => k === w || (w.length > 3 && k.startsWith(w)))) s += 3; else if (tt.includes(w)) s += 1; }
+      return { title, text, s };
+    }).filter((x) => x.s > 1).sort((a, b) => b.s - a.s).slice(0, n || 3);
+  }
+  function answer(q) {
+    const ore = findOre(q), mid = findMineral(q), secs = findSecs(q), cat = findCat(q), low = q.toLowerCase();
+    const wantsBest = /\bbest|most valuable|highest|top|money|isk|profit|worth\b|richest/.test(low);
+    const wantsList = /\bwhat|which|list|show|ores?\b/.test(low);
+    let html = '', usedKB = null;
+    if (ore && !(mid && /\bbest|most|for\b/.test(low) && !/refine|into|contain/.test(low))) {
+      html = oreSummary(ore);
+      if (secs.length && !inSec(ore, secs)) html += `<p><b>Note:</b> ${esc(ore.name)} does not spawn in ${secText(secs)}.</p>`;
+    } else if (mid) {
+      const list = D.ores.filter((o) => inSec(o, secs) && (!cat || o.cat === cat) && mineralPerM3(o, mid) > 0).sort((a, b) => mineralPerM3(b, mid) - mineralPerM3(a, mid)).slice(0, 6);
+      html = `<h3>Best sources of ${esc(matName(mid))} in ${esc(secText(secs))}</h3>` + (list.length ? `<ol>${list.map((o) => `<li><b>${esc(o.name)}</b>: ${num(mineralPerM3(o, mid), mineralPerM3(o, mid) < 1 ? 2 : 1)} per m³ of ore · ${o.sec.map((s) => SEC[s]).join(', ')}<br><span class="note">${esc(o.where)}</span></li>`).join('')}</ol>` : `<p>No ore in ${esc(secText(secs))} gives ${esc(matName(mid))}.</p>`);
+    } else if (wantsBest || (secs.length && wantsList) || (cat && wantsList)) {
+      const pool = all.filter((o) => inSec(o, secs) && (!cat || o.cat === cat) && (cat || o.cat !== 'Gas' || /\bgas\b/.test(low)));
+      const list = pool.sort((a, b) => valuePerM3(b) - valuePerM3(a)).slice(0, wantsBest ? 8 : 15);
+      html = `<h3>${wantsBest ? 'Most valuable ' + (cat ? cat.toLowerCase() : 'resources') : (cat ? cat + ' resources' : 'Resources')} in ${esc(secText(secs))}</h3>` +
+        `<ol>${list.map((o) => `<li><b>${esc(o.name)}</b> (${esc(o.group)}): ${isk(valuePerM3(o))} ISK/m³<br><span class="note">${esc(o.where)}</span></li>`).join('')}</ol>` +
+        `<p class="note">Ranked by refined value per m³ of cargo at perfect refining. Many of these come from anomalies or moons, not belts.</p>`;
+    }
+    if (!html && (cat === 'Gas' || cat === 'Ice' || /where|near|around/.test(low))) {
+      // a region or system named in the question, e.g. "gas near Placid"
+      const words = q.split(/[^A-Za-z\-]+/).filter((w) => w.length > 3 && !STOP.has(w.toLowerCase()) && /^[A-Z]/.test(w));
+      const pool = all.filter((o) => (!cat || o.cat === cat) && words.some((w) => o.where.toLowerCase().includes(w.toLowerCase())));
+      if (pool.length) html = `<h3>${cat || 'Resources'} mentioned for ${esc(words.join(', '))}</h3><ol>${pool.sort((a, b) => valuePerM3(b) - valuePerM3(a)).map((o) => `<li><b>${esc(o.name)}</b>: ${isk(valuePerM3(o))} ISK/m³<br><span class="note">${esc(o.where)}</span></li>`).join('')}</ol>`;
+    }
+    const kb = kbSearch(q, 3);
+    if (!html && kb.length) { usedKB = kb[0]; html = `<h3>${esc(kb[0].title)}</h3><p>${esc(kb[0].text)}</p>`; }
+    if (!html) html = `<p>I couldn't match that to anything in this guide. Try naming an ore (Bistot, Spodumain, Blue Ice…), a mineral (Isogen, Megacyte…), a security level (highsec, lowsec, nullsec, wormhole), or a topic such as moon mining, compression, crystals, ice or gas.</p>`;
+    const rel = kb.filter((k) => k !== usedKB).slice(0, 3);
+    if (rel.length) html += `<div class="related">Related: ${rel.map((k) => `<button data-kb="${esc(k.title)}">${esc(k.title)}</button>`).join(' · ')}</div>`;
+    const box = $('answer'); box.style.display = 'block'; box.innerHTML = `<div class="a-main">${html}</div>`;
+  }
+  $('answer').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kb]'); if (!b) return;
+    const k = D.KB.find((x) => x[0] === b.dataset.kb);
+    if (k) $('answer').innerHTML = `<div class="a-main"><h3>${esc(k[0])}</h3><p>${esc(k[2])}</p></div>`;
+  });
+  const ask = () => { const q = $('q').value.trim(); if (q) answer(q); };
+  $('askBtn').onclick = ask;
+  $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+  const EX = ['Where can I find Bistot?', 'Best ore for Isogen in lowsec', 'Most valuable ore in highsec', 'What ice is in nullsec?', 'Where is gas near Placid?', 'How do moon surveys work?', 'What does Spodumain refine into?', 'Compression'];
+  $('examples').innerHTML = EX.map((x) => `<button>${esc(x)}</button>`).join('');
+  $('examples').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('q').value = b.textContent; ask(); });
+
+  // ---------- live prices from CCP's ESI ----------
+  function applyPrices(map, when, live) {
+    for (const id of Object.keys(price)) if (map[id]) price[id] = map[id];
+    for (const id of Object.keys(gasPrice)) if (map[id]) gasPrice[id] = map[id];
+    $('priceInfo').textContent = live ? `live, ${when}` : `saved ${when}`;
+    render();
+  }
+  try { const c = JSON.parse(store.get('prices') || 'null'); if (c && Date.now() - c.t < 6 * 3600e3) applyPrices(c.p, new Date(c.t).toLocaleString(), false); } catch (e) {}
+  fetch('https://esi.evetech.net/latest/markets/prices/').then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((rows) => {
+    const want = new Set([...Object.keys(price), ...Object.keys(gasPrice)].map(Number)), p = {};
+    for (const r of rows) if (want.has(r.type_id) && (r.average_price || r.adjusted_price)) p[r.type_id] = r.average_price || r.adjusted_price;
+    store.set('prices', JSON.stringify({ t: Date.now(), p }));
+    applyPrices(p, new Date().toLocaleString(), true);
+  }).catch(() => { if ($('priceInfo').textContent.startsWith('loading')) $('priceInfo').textContent = `saved prices from ${D.PRICE_ASOF}`; });
+
+  syncChips(); render();
+})();
+</script>
+</body>
+</html>
